@@ -2,6 +2,42 @@
 <html lang="pt-BR">
 
 <head>
+  <!--
+  MWebTec · Consentimento de cookies (LGPD) · PARTE 1 de 2
+  ONDE COLAR: dentro do <head> do site, ANTES do código do Google Tag Manager
+  (o bloco com o comentário "Google Tag Manager" que contém "GTM-NZ9H6TWC").
+  Este bloco precisa vir primeiro para que o Google Analytics, o Google Ads e o
+  Clarity já carreguem respeitando a escolha do visitante.
+-->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+
+    // Fila do Microsoft Clarity (o Clarity é carregado pelo Tag Manager e lê esta fila ao iniciar)
+    window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+
+    (function () {
+      var escolha = null;
+      try { escolha = localStorage.getItem('mwebtec_consent'); } catch (e) { }
+      var ok = escolha === 'granted';
+      var valor = ok ? 'granted' : 'denied';
+
+      // Google (Analytics, Ads, Tag Manager): Modo de Consentimento v2
+      gtag('consent', 'default', {
+        ad_storage: valor,
+        ad_user_data: valor,
+        ad_personalization: valor,
+        analytics_storage: valor,
+        functionality_storage: 'granted',
+        security_storage: 'granted',
+        wait_for_update: 500
+      });
+
+      // Microsoft Clarity
+      window.clarity('consentv2', { ad_Storage: valor, analytics_Storage: valor });
+    })();
+  </script>
+
   <!-- TRAQUEAMENTO -->
   <!-- Google Tag Manager -->
   <script>(function (w, d, s, l, i) {
@@ -624,6 +660,185 @@
 
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script src="script.js"></script>
+
+  <!--
+  MWebTec · Consentimento de cookies (LGPD) · PARTE 2 de 2
+  ONDE COLAR: no final do site, logo ANTES de </body>.
+  Mostra o aviso na primeira visita e guarda a escolha do visitante.
+  Para reabrir o aviso (por exemplo, num link do rodapé), use:
+  <a href="#" onclick="mwebtecCookies.abrir(); return false;">Preferências de cookies</a>
+-->
+  <style>
+    .mw-cookie {
+      position: fixed;
+      left: 24px;
+      bottom: 24px;
+      z-index: 2147483000;
+      max-width: 420px;
+      padding: 22px 22px 18px;
+      background: #12141c;
+      color: #e8e9ee;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 16px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity .3s ease, transform .3s ease;
+    }
+
+    .mw-cookie.mw-visivel {
+      opacity: 1;
+      transform: none;
+    }
+
+    .mw-cookie[hidden] {
+      display: none;
+    }
+
+    .mw-cookie__titulo {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .mw-cookie__texto {
+      margin: 0 0 16px;
+      color: #b9bcc8;
+    }
+
+    .mw-cookie__texto a {
+      color: #8d9bff;
+      text-decoration: underline;
+    }
+
+    .mw-cookie__botoes {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mw-cookie__btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease;
+    }
+
+    .mw-cookie__btn--aceitar {
+      background: #4b5cf0;
+      color: #ffffff;
+      border: 1px solid #4b5cf0;
+    }
+
+    .mw-cookie__btn--aceitar:hover {
+      background: #3c4ad6;
+      border-color: #3c4ad6;
+    }
+
+    .mw-cookie__btn--recusar {
+      background: transparent;
+      color: #e8e9ee;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .mw-cookie__btn--recusar:hover {
+      border-color: rgba(255, 255, 255, 0.5);
+    }
+
+    .mw-cookie__btn:focus-visible {
+      outline: 2px solid #8d9bff;
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 560px) {
+      .mw-cookie {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        max-width: none;
+      }
+    }
+  </style>
+
+  <div class="mw-cookie" id="mw-cookie" role="dialog" aria-live="polite" aria-labelledby="mw-cookie-titulo" hidden>
+    <p class="mw-cookie__titulo" id="mw-cookie-titulo">Sua privacidade importa</p>
+    <p class="mw-cookie__texto">
+      Usamos cookies para entender como o site é usado, medir resultados de anúncios e melhorar sua experiência.
+      Você pode aceitar ou recusar. Saiba mais na nossa
+      <a href="/politica-de-privacidade.html">Política de Privacidade</a>.
+    </p>
+    <div class="mw-cookie__botoes">
+      <button type="button" class="mw-cookie__btn mw-cookie__btn--recusar" id="mw-cookie-recusar">Recusar</button>
+      <button type="button" class="mw-cookie__btn mw-cookie__btn--aceitar" id="mw-cookie-aceitar">Aceitar
+        cookies</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var CHAVE = 'mwebtec_consent';
+      var aviso = document.getElementById('mw-cookie');
+
+      function ler() {
+        try { return localStorage.getItem(CHAVE); } catch (e) { return null; }
+      }
+      function salvar(valor) {
+        try { localStorage.setItem(CHAVE, valor); } catch (e) { }
+      }
+
+      function aplicar(valor) {
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+
+        gtag('consent', 'update', {
+          ad_storage: valor,
+          ad_user_data: valor,
+          ad_personalization: valor,
+          analytics_storage: valor
+        });
+
+        if (typeof window.clarity === 'function') {
+          window.clarity('consentv2', { ad_Storage: valor, analytics_Storage: valor });
+        }
+
+        if (typeof window.fbq === 'function') {
+          window.fbq('consent', valor === 'granted' ? 'grant' : 'revoke');
+        }
+
+        window.dataLayer.push({ event: 'cookie_consent_update', cookie_consent: valor });
+      }
+
+      function mostrar() {
+        aviso.hidden = false;
+        requestAnimationFrame(function () { aviso.classList.add('mw-visivel'); });
+      }
+      function esconder() {
+        aviso.classList.remove('mw-visivel');
+        setTimeout(function () { aviso.hidden = true; }, 300);
+      }
+
+      function escolher(valor) {
+        salvar(valor);
+        aplicar(valor);
+        esconder();
+      }
+
+      document.getElementById('mw-cookie-aceitar').addEventListener('click', function () { escolher('granted'); });
+      document.getElementById('mw-cookie-recusar').addEventListener('click', function () { escolher('denied'); });
+
+      window.mwebtecCookies = { abrir: mostrar };
+
+      if (!ler()) { mostrar(); }
+    })();
+  </script>
 
 </body>
 
